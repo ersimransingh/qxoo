@@ -1,0 +1,84 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id            String    @id @default(uuid())
+  email         String    @unique
+  passwordHash  String    @map("password_hash")
+  apiKey        String?   @unique @map("api_key")
+  isActive      Boolean   @default(true) @map("is_active")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+  
+  // Relations
+  shortUrls     ShortUrl[]
+  
+  @@map("users")
+}
+
+model ShortUrl {
+  id            String    @id @default(uuid())
+  shortCode     String    @unique @map("short_code")
+  longUrl       String    @map("long_url")
+  userId        String?   @map("user_id")
+  clicks        Int       @default(0)
+  maxClicks     Int?      @map("max_clicks")
+  expiresAt     DateTime? @map("expires_at")
+  isActive      Boolean   @default(true) @map("is_active")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+  
+  // Relations
+  user          User?     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  clickLogs     ClickLog[]
+  
+  @@index([shortCode])
+  @@index([userId])
+  @@index([isActive])
+  @@index([expiresAt])
+  @@map("short_urls")
+}
+
+model ClickLog {
+  id            String    @id @default(uuid())
+  shortUrlId    String    @map("short_url_id")
+  ipHash        String    @map("ip_hash")
+  country       String?
+  userAgent     String?   @map("user_agent")
+  referer       String?
+  timestamp     DateTime  @default(now())
+  
+  // Relations
+  shortUrl      ShortUrl  @relation(fields: [shortUrlId], references: [id], onDelete: Cascade)
+  
+  @@index([shortUrlId])
+  @@index([timestamp])
+  @@map("click_logs")
+}
+
+model BlockedDomain {
+  id            String    @id @default(uuid())
+  domain        String    @unique
+  reason        String?
+  createdAt     DateTime  @default(now()) @map("created_at")
+  
+  @@map("blocked_domains")
+}
+
+model RateLimit {
+  id            String    @id @default(uuid())
+  identifier    String    // IP address or user ID
+  type          String    // 'ip' or 'user'
+  count         Int       @default(0)
+  resetAt       DateTime  @map("reset_at")
+  
+  @@unique([identifier, type])
+  @@index([identifier])
+  @@index([resetAt])
+  @@map("rate_limits")
+}
