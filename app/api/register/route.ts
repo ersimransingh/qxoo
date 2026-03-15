@@ -94,18 +94,16 @@ export async function POST(req: NextRequest) {
       select: {
         id: true,
         email: true,
-        apiKey: true,
         createdAt: true,
       },
     })
 
     return NextResponse.json(
       {
-        message: 'Registration successful',
+        message: 'Registration successful. Please log in to access your API key.',
         user: {
           id: user.id,
           email: user.email,
-          apiKey: user.apiKey,
         },
       },
       { status: 201, headers: getSecurityHeaders() }

@@ -57,6 +57,10 @@ export function generateApiKey(): string {
 export async function validateUrl(url: string): Promise<string | null> {
   // Trim and lowercase
   let sanitized = url.trim()
+
+  if (sanitized.length > 2048) {
+    return null
+  }
   
   // Add protocol if missing
   if (!/^https?:\/\//i.test(sanitized)) {
@@ -69,7 +73,6 @@ export async function validateUrl(url: string): Promise<string | null> {
     require_protocol: true,
     disallow_auth: true,
     validate_length: true,
-    max_length: 2048,
   })) {
     return null
   }

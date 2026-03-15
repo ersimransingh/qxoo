@@ -1,15 +1,16 @@
-import { NextRequest, NextResponse } from 'next/server'
+import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth/next'
 import { prisma } from '@/lib/db'
 import { authOptions } from '@/lib/auth'
 import { getSecurityHeaders } from '@/lib/security'
+import { regenerateApiKey } from '@/lib/api-auth'
 
 /**
  * GET /api/user/api-key
  * Get current user's API key
  * Requires session authentication
  */
-export async function GET(req: NextRequest) {
+export async function GET() {
   try {
     const session = await getServerSession(authOptions)
     
@@ -32,8 +33,10 @@ export async function GET(req: NextRequest) {
       )
     }
     
+    const apiKey = user.apiKey || await regenerateApiKey(session.user.id as string)
+
     return NextResponse.json(
-      { apiKey: user.apiKey },
+      { apiKey },
       { status: 200, headers: getSecurityHeaders() }
     )
   } catch (error) {

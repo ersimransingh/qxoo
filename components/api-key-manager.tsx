@@ -164,7 +164,7 @@ export function ApiKeyManager() {
           rel="noopener noreferrer"
           className="text-blue-600 hover:text-blue-700 font-medium"
         >
-          View API Documentation (Swagger UI)
+          View API Documentation (ReDoc)
         </a>
         <span>•</span>
         <a 

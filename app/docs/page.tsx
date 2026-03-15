@@ -1,84 +1,103 @@
 'use client'
 
-import { useEffect, useState } from 'react'
-import SwaggerUI from 'swagger-ui-react'
-import 'swagger-ui-react/swagger-ui.css'
+import { useEffect, useRef, useState } from 'react'
+import Script from 'next/script'
 import { swaggerSpec } from '@/lib/swagger'
-import Link from 'next/link'
-import { ArrowLeft } from 'lucide-react'
+import { SiteHeader } from '@/components/site-header'
 
-export default function ApiDocsPage() {
-  const [mounted, setMounted] = useState(false)
+declare global {
+  interface Window {
+    Redoc?: {
+      init: (spec: typeof swaggerSpec, options: typeof redocOptions, element: HTMLElement) => void
+    }
+  }
+}
 
-  useEffect(() => {
-    setMounted(true)
-  }, [])
+const redocOptions = {
+  nativeScrollbars: true,
+  hideDownloadButton: false,
+  theme: {
+    colors: {
+      primary: {
+        main: '#2563eb',
+      },
+      text: {
+        primary: '#111827',
+        secondary: '#4b5563',
+      },
+    },
+    typography: {
+      fontSize: '15px',
+      lineHeight: '1.6em',
+      fontFamily: 'var(--font-inter), sans-serif',
+      headings: {
+        fontFamily: 'var(--font-inter), sans-serif',
+        fontWeight: '700',
+      },
+    },
+    sidebar: {
+      backgroundColor: '#f8fafc',
+    },
+  },
+}
 
-  if (!mounted) {
-    return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
-      </div>
-    )
+function RedocStandalone() {
+  const containerRef = useRef<HTMLDivElement>(null)
+  const [isReady, setIsReady] = useState(false)
+
+  const initializeRedoc = () => {
+    if (!window.Redoc || !containerRef.current || isReady) {
+      return
+    }
+
+    containerRef.current.innerHTML = ''
+    window.Redoc.init(swaggerSpec, redocOptions, containerRef.current)
+    setIsReady(true)
   }
 
+  useEffect(() => {
+    initializeRedoc()
+  }, [isReady])
+
+  return (
+    <>
+      <Script
+        src="https://cdn.jsdelivr.net/npm/redoc@2.5.2/bundles/redoc.standalone.js"
+        strategy="afterInteractive"
+        onLoad={initializeRedoc}
+      />
+      {!isReady && (
+        <div className="min-h-[40vh] bg-gray-50 flex items-center justify-center">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+        </div>
+      )}
+      <div
+        ref={containerRef}
+        className={isReady ? 'min-h-[60vh]' : 'hidden'}
+      />
+    </>
+  )
+}
+
+export default function ApiDocsPage() {
   return (
     <div className="min-h-screen bg-white">
-      <header className="border-b border-gray-200 bg-white sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
-            <Link
-              href="/"
-              className="inline-flex items-center gap-2 text-gray-600 hover:text-gray-900 transition-colors"
-            >
-              <ArrowLeft className="h-4 w-4" />
-              Back to Home
-            </Link>
-            <h1 className="text-xl font-bold text-gray-900">API Documentation</h1>
-            <div className="w-24"></div>
-          </div>
+      <SiteHeader currentPath="/docs" />
+      <section className="border-b border-gray-200 bg-gray-50 px-4 py-10 sm:px-6 lg:px-10 xl:px-16">
+        <div className="mx-auto w-full max-w-5xl">
+          <p className="text-sm font-medium text-blue-600">Developer Docs</p>
+          <h1 className="mt-2 text-3xl font-bold text-gray-900 sm:text-4xl">API Documentation</h1>
+          <p className="mt-4 max-w-3xl text-base leading-7 text-gray-600">
+            ReDoc for the Qxoo APIs, including URL shortening workflows and postal office search
+            endpoints.
+          </p>
         </div>
-      </header>
-      <style jsx global>{`
-        .swagger-ui {
-          max-width: 1200px;
-          margin: 0 auto;
-          padding: 20px;
-        }
-        .swagger-ui .topbar {
-          display: none;
-        }
-        .swagger-ui .info {
-          margin-top: 20px;
-        }
-        .swagger-ui .info h2.title {
-          font-size: 2rem;
-          font-weight: 700;
-          color: #1f2937;
-        }
-        .swagger-ui .scheme-container {
-          background: #f9fafb;
-          border-radius: 8px;
-          padding: 16px;
-          margin: 20px 0;
-        }
-        .swagger-ui .opblock {
-          border-radius: 8px;
-          margin-bottom: 12px;
-        }
-        .swagger-ui .opblock .opblock-summary {
-          padding: 12px 16px;
-        }
-        .swagger-ui .btn.authorize {
-          background-color: #2563eb;
-          border-color: #2563eb;
-          color: white;
-        }
-        .swagger-ui .btn.authorize:hover {
-          background-color: #1d4ed8;
-        }
-      `}</style>
-      <SwaggerUI spec={swaggerSpec} />
+      </section>
+      <div className="mx-auto w-full max-w-[1600px] px-4 py-6 sm:px-6 lg:px-10 xl:px-16">
+        <div className="overflow-hidden rounded-[1.75rem] border border-gray-200 bg-white shadow-sm">
+          <RedocStandalone />
+        </div>
+      </div>
     </div>
   )
 }

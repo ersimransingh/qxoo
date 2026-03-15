@@ -39,8 +39,8 @@ export default function RegisterPage() {
       setTimeout(() => {
         router.push('/login')
       }, 2000)
-    } catch (err: any) {
-      setError(err.message)
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Registration failed')
       setLoading(false)
     }
   }
@@ -62,7 +62,7 @@ export default function RegisterPage() {
             </div>
             <h1 className="text-2xl font-bold text-gray-900 mb-2">Account created!</h1>
             <p className="text-gray-600">
-              Redirecting you to login...
+              Redirecting you to login so you can access your API key...
             </p>
           </div>
         </div>

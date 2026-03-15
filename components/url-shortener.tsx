@@ -3,6 +3,8 @@
 import { useState } from 'react'
 import { useSession } from 'next-auth/react'
 import { Link2, Copy, Check, Loader2, ExternalLink, Lock } from 'lucide-react'
+import Link from 'next/link'
+import { cn } from '@/lib/utils'
 
 interface ShortenResult {
   shortCode: string
@@ -12,7 +14,13 @@ interface ShortenResult {
   clicks: number
 }
 
-export function UrlShortener() {
+interface ShortenRequestBody {
+  url: string
+  customCode?: string
+  expiresInDays?: number
+}
+
+export function UrlShortener({ className }: { className?: string }) {
   const { data: session } = useSession()
   const [url, setUrl] = useState('')
   const [customCode, setCustomCode] = useState('')
@@ -29,7 +37,7 @@ export function UrlShortener() {
     setResult(null)
 
     try {
-      const body: any = { url }
+      const body: ShortenRequestBody = { url }
       if (customCode) body.customCode = customCode
       if (expiryDays) body.expiresInDays = parseInt(expiryDays)
 
@@ -49,8 +57,8 @@ export function UrlShortener() {
       setUrl('')
       setCustomCode('')
       setExpiryDays('')
-    } catch (err: any) {
-      setError(err.message)
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Failed to shorten URL')
     } finally {
       setLoading(false)
     }
@@ -64,7 +72,7 @@ export function UrlShortener() {
   }
 
   return (
-    <div className="w-full max-w-2xl mx-auto">
+    <div className={cn('w-full', className)}>
       <form onSubmit={handleSubmit} className="space-y-4">
         {/* URL Input */}
         <div className="relative">
@@ -114,7 +122,10 @@ export function UrlShortener() {
 
         {!session && (
           <p className="text-sm text-gray-500">
-            <span className="text-blue-600 font-medium">Sign in</span> to create custom codes and permanent links
+            <Link href="/login" className="font-medium text-blue-600 hover:text-blue-700">
+              Sign in
+            </Link>{' '}
+            to create custom codes and permanent links
           </p>
         )}
 
@@ -146,29 +157,31 @@ export function UrlShortener() {
       {result && (
         <div className="mt-6 p-6 bg-green-50 border border-green-200 rounded-lg">
           <h3 className="text-sm font-medium text-green-800 mb-3">Your shortened URL</h3>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
             <input
               type="text"
               readOnly
               value={result.shortUrl}
-              className="flex-1 px-4 py-3 bg-white border border-green-300 rounded-lg text-green-700 font-mono text-sm"
+              className="min-w-0 flex-1 px-4 py-3 bg-white border border-green-300 rounded-lg text-green-700 font-mono text-sm"
             />
-            <button
-              onClick={copyToClipboard}
-              className="p-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
-              title="Copy to clipboard"
-            >
-              {copied ? <Check className="h-5 w-5" /> : <Copy className="h-5 w-5" />}
-            </button>
-            <a
-              href={result.shortUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="p-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
-              title="Open link"
-            >
-              <ExternalLink className="h-5 w-5" />
-            </a>
+            <div className="flex gap-3 sm:flex-none">
+              <button
+                onClick={copyToClipboard}
+                className="flex-1 p-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors sm:flex-none"
+                title="Copy to clipboard"
+              >
+                {copied ? <Check className="h-5 w-5 mx-auto" /> : <Copy className="h-5 w-5 mx-auto" />}
+              </button>
+              <a
+                href={result.shortUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex-1 p-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors sm:flex-none"
+                title="Open link"
+              >
+                <ExternalLink className="h-5 w-5 mx-auto" />
+              </a>
+            </div>
           </div>
           {result.expiresAt && (
             <p className="mt-2 text-xs text-green-600">
