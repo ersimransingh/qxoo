@@ -4,7 +4,7 @@ export const swaggerSpec = {
     title: 'Qxoo API',
     version: '1.0.0',
     description: `
-RESTful API for URL shortening and postal office search.
+RESTful API for URL shortening, link management, and analytics.
 
 Authentication flow:
 1. Register an account
@@ -14,16 +14,12 @@ Authentication flow:
    - \`Authorization: Bearer qxoo_your_api_key\`
    - \`X-API-Key: qxoo_your_api_key\`
 
-Postal office search:
-- Search by exact \`pincode\`
-- Search by partial \`district\`
-- Search by partial \`name\`
-- Optionally combine with \`state\`
-
 Example:
 \`\`\`bash
-curl -X GET "https://qxoo.in/api/v1/postal-offices?pincode=504273" \\
-  -H "Authorization: Bearer qxoo_your_api_key"
+curl -X POST "https://qxoo.in/api/v1/shorten" \\
+  -H "Content-Type: application/json" \\
+  -H "Authorization: Bearer qxoo_your_api_key" \\
+  -d '{"url":"https://example.com/very-long-url","customCode":"campaign2026"}'
 \`\`\`
 `,
     contact: {
@@ -69,24 +65,6 @@ curl -X GET "https://qxoo.in/api/v1/postal-offices?pincode=504273" \\
           expiresAt: { type: 'string', format: 'date-time', nullable: true },
           isActive: { type: 'boolean', example: true },
           createdAt: { type: 'string', format: 'date-time' },
-        },
-      },
-      PostalOffice: {
-        type: 'object',
-        properties: {
-          id: { type: 'string', format: 'uuid' },
-          pincode: { type: 'string', example: '504273' },
-          name: { type: 'string', example: 'Rechini' },
-          branchType: { type: 'string', example: 'Sub Post Office' },
-          deliveryStatus: { type: 'string', example: 'Delivery' },
-          circle: { type: 'string', example: 'Telangana' },
-          district: { type: 'string', example: 'Adilabad' },
-          division: { type: 'string', example: 'Adilabad' },
-          region: { type: 'string', example: 'Hyderabad' },
-          block: { type: 'string', nullable: true, example: null },
-          state: { type: 'string', example: 'Telangana' },
-          createdAt: { type: 'string', format: 'date-time' },
-          updatedAt: { type: 'string', format: 'date-time' },
         },
       },
       Error: {
@@ -587,169 +565,10 @@ curl -X GET "https://qxoo.in/api/v1/postal-offices?pincode=504273" \\
         },
       },
     },
-    '/postal-offices': {
-      get: {
-        summary: 'Search postal offices',
-        description: 'Search imported postal office data by exact pincode, partial district, partial office name, and optional state. This endpoint requires an API key.',
-        tags: ['Postal'],
-        security: [{ bearerAuth: [] }, { apiKeyAuth: [] }],
-        parameters: [
-          {
-            name: 'pincode',
-            in: 'query',
-            required: false,
-            schema: { type: 'string', pattern: '^\\d{6}$' },
-            description: 'Exact 6-digit pincode',
-            example: '504273',
-          },
-          {
-            name: 'district',
-            in: 'query',
-            required: false,
-            schema: { type: 'string' },
-            description: 'Partial district match, case-insensitive',
-            example: 'Adilabad',
-          },
-          {
-            name: 'name',
-            in: 'query',
-            required: false,
-            schema: { type: 'string' },
-            description: 'Partial post office name match, case-insensitive',
-            example: 'Rechini',
-          },
-          {
-            name: 'state',
-            in: 'query',
-            required: false,
-            schema: { type: 'string' },
-            description: 'Optional state filter, case-insensitive',
-            example: 'Telangana',
-          },
-          {
-            name: 'page',
-            in: 'query',
-            required: false,
-            schema: { type: 'integer', default: 1, minimum: 1 },
-            description: 'Page number',
-          },
-          {
-            name: 'limit',
-            in: 'query',
-            required: false,
-            schema: { type: 'integer', default: 20, minimum: 1, maximum: 100 },
-            description: 'Records per page',
-          },
-        ],
-        responses: {
-          '200': {
-            description: 'Postal office search results',
-            content: {
-              'application/json': {
-                schema: {
-                  type: 'object',
-                  properties: {
-                    success: { type: 'boolean', example: true },
-                    data: {
-                      type: 'object',
-                      properties: {
-                        postalOffices: {
-                          type: 'array',
-                          items: { $ref: '#/components/schemas/PostalOffice' },
-                        },
-                        pagination: {
-                          type: 'object',
-                          properties: {
-                            page: { type: 'integer', example: 1 },
-                            limit: { type: 'integer', example: 20 },
-                            total: { type: 'integer', example: 14 },
-                            totalPages: { type: 'integer', example: 1 },
-                            hasMore: { type: 'boolean', example: false },
-                          },
-                        },
-                        filters: {
-                          type: 'object',
-                          properties: {
-                            pincode: { type: 'string', nullable: true, example: '504273' },
-                            district: { type: 'string', nullable: true, example: null },
-                            name: { type: 'string', nullable: true, example: null },
-                            state: { type: 'string', nullable: true, example: null },
-                          },
-                        },
-                      },
-                    },
-                  },
-                },
-                examples: {
-                  byPincode: {
-                    summary: 'Search by pincode',
-                    value: {
-                      success: true,
-                      data: {
-                        postalOffices: [
-                          {
-                            id: '3e53c8a5-9f59-4d58-9129-7bfeb3c91a72',
-                            pincode: '504273',
-                            name: 'Rechini',
-                            branchType: 'Sub Post Office',
-                            deliveryStatus: 'Delivery',
-                            circle: 'Telangana',
-                            district: 'Adilabad',
-                            division: 'Adilabad',
-                            region: 'Hyderabad',
-                            block: null,
-                            state: 'Telangana',
-                            createdAt: '2026-03-12T10:00:00.000Z',
-                            updatedAt: '2026-03-12T10:00:00.000Z',
-                          },
-                        ],
-                        pagination: {
-                          page: 1,
-                          limit: 20,
-                          total: 14,
-                          totalPages: 1,
-                          hasMore: false,
-                        },
-                        filters: {
-                          pincode: '504273',
-                          district: null,
-                          name: null,
-                          state: null,
-                        },
-                      },
-                    },
-                  },
-                },
-              },
-            },
-          },
-          '400': {
-            description: 'Missing or invalid filters',
-            content: {
-              'application/json': {
-                schema: { $ref: '#/components/schemas/Error' },
-              },
-            },
-          },
-          '401': {
-            description: 'Missing or invalid API key',
-            content: {
-              'application/json': {
-                schema: { $ref: '#/components/schemas/Error' },
-              },
-            },
-          },
-          '429': {
-            description: 'Rate limit exceeded',
-          },
-        },
-      },
-    },
   },
   tags: [
     { name: 'URLs', description: 'URL shortening and management' },
     { name: 'Analytics', description: 'Click analytics and statistics' },
     { name: 'User', description: 'User management' },
-    { name: 'Postal', description: 'Postal office lookup APIs' },
   ],
 }

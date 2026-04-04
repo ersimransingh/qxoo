@@ -9,7 +9,6 @@ import { cn } from '@/lib/utils'
 const navigation = [
   { href: '/', label: 'Home' },
   { href: '/docs', label: 'API Docs' },
-  { href: '/postal-api', label: 'Postal API' },
 ]
 
 export function SiteHeader({ currentPath = '/' }: { currentPath?: string }) {
@@ -37,7 +36,7 @@ export function SiteHeader({ currentPath = '/' }: { currentPath?: string }) {
             </div>
             <div>
               <span className="block text-lg font-bold text-gray-900">qxoo</span>
-              <span className="block text-xs text-gray-500">Links and postal data</span>
+              <span className="block text-xs text-gray-500">Short links and analytics</span>
             </div>
           </Link>
 

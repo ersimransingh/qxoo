@@ -69,8 +69,8 @@ export function ApiKeyManager() {
       setSuccess(data.data.message)
       setShowPasswordDialog(false)
       setPassword('')
-    } catch (err: any) {
-      setError(err.message)
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Failed to regenerate API key')
     } finally {
       setRegenerating(false)
     }
@@ -164,7 +164,7 @@ export function ApiKeyManager() {
           rel="noopener noreferrer"
           className="text-blue-600 hover:text-blue-700 font-medium"
         >
-          View API Documentation (ReDoc)
+          View URL Shortener API Docs
         </a>
         <span>•</span>
         <a 

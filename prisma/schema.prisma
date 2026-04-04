@@ -82,25 +82,3 @@ model RateLimit {
   @@index([resetAt])
   @@map("rate_limits")
 }
-
-model PostalOffice {
-  id             String   @id @default(uuid())
-  pincode        String
-  name           String
-  branchType     String   @map("branch_type")
-  deliveryStatus String   @map("delivery_status")
-  circle         String
-  district       String
-  division       String
-  region         String
-  block          String?
-  state          String
-  createdAt      DateTime @default(now()) @map("created_at")
-  updatedAt      DateTime @updatedAt @map("updated_at")
-
-  @@unique([pincode, name, branchType, district, state])
-  @@index([pincode])
-  @@index([district])
-  @@index([state])
-  @@map("postal_offices")
-}
