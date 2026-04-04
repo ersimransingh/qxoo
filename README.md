@@ -68,6 +68,16 @@ npm run dev
 
 Your app will be available at `http://localhost:3000`
 
+## Production Deployment
+
+This project uses Next.js standalone output. After `npm run build`, the app is started with:
+
+```bash
+npm start
+```
+
+The build now copies `.next/static` and `public` into `.next/standalone` so the production server can serve Next.js chunks, CSS, fonts, and public assets correctly.
+
 ## Environment Variables
 
 | Variable | Description | Required |
